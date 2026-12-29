@@ -19,7 +19,10 @@ WaveDocument.prototype.pushUndoSnapshot = function() {
         arrows: JSON.parse(JSON.stringify(this.m_arrows)),
         textAnnotations: JSON.parse(JSON.stringify(this.m_textAnnotations)),
         sampleCount: this.m_sampleCount,
-        subStepCount: this.m_subStepCount
+        subStepCount: this.m_subStepCount,
+        // Marker ids are shown as labels, and the next id depends on earlier
+        // additions and deletions, so the counter is part of the state (issue #16)
+        nextMarkerId: this.m_nextMarkerId
     };
     
     this.m_undoStack.push(snapshot);
@@ -49,7 +52,10 @@ WaveDocument.prototype.undo = function() {
         arrows: JSON.parse(JSON.stringify(this.m_arrows)),
         textAnnotations: JSON.parse(JSON.stringify(this.m_textAnnotations)),
         sampleCount: this.m_sampleCount,
-        subStepCount: this.m_subStepCount
+        subStepCount: this.m_subStepCount,
+        // Marker ids are shown as labels, and the next id depends on earlier
+        // additions and deletions, so the counter is part of the state (issue #16)
+        nextMarkerId: this.m_nextMarkerId
     };
     this.m_redoStack.push(currentState);
     
@@ -63,6 +69,7 @@ WaveDocument.prototype.undo = function() {
     this.m_textAnnotations = snapshot.textAnnotations;
     this.m_sampleCount = snapshot.sampleCount;
     this.m_subStepCount = snapshot.subStepCount;
+    this.m_nextMarkerId = snapshot.nextMarkerId;
     
     this.dataChanged();
     return true;
@@ -84,7 +91,10 @@ WaveDocument.prototype.redo = function() {
         arrows: JSON.parse(JSON.stringify(this.m_arrows)),
         textAnnotations: JSON.parse(JSON.stringify(this.m_textAnnotations)),
         sampleCount: this.m_sampleCount,
-        subStepCount: this.m_subStepCount
+        subStepCount: this.m_subStepCount,
+        // Marker ids are shown as labels, and the next id depends on earlier
+        // additions and deletions, so the counter is part of the state (issue #16)
+        nextMarkerId: this.m_nextMarkerId
     };
     this.m_undoStack.push(currentState);
     
@@ -98,6 +108,7 @@ WaveDocument.prototype.redo = function() {
     this.m_textAnnotations = snapshot.textAnnotations;
     this.m_sampleCount = snapshot.sampleCount;
     this.m_subStepCount = snapshot.subStepCount;
+    this.m_nextMarkerId = snapshot.nextMarkerId;
     
     this.dataChanged();
     return true;
